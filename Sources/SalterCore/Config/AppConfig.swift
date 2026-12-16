@@ -5,11 +5,14 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var crashNotifications: Bool
     /// Check GitHub releases once a day and announce a newer version.
     public var updateChecks: Bool
+    /// Keep the Mac from idle-sleeping while Şalter runs (lid open).
+    public var keepAwake: Bool
 
-    public init(launchAtLogin: Bool = false, crashNotifications: Bool = true, updateChecks: Bool = true) {
+    public init(launchAtLogin: Bool = false, crashNotifications: Bool = true, updateChecks: Bool = true, keepAwake: Bool = false) {
         self.launchAtLogin = launchAtLogin
         self.crashNotifications = crashNotifications
         self.updateChecks = updateChecks
+        self.keepAwake = keepAwake
     }
 
     public init(from decoder: Decoder) throws {
@@ -17,6 +20,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         launchAtLogin = try c.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? false
         crashNotifications = try c.decodeIfPresent(Bool.self, forKey: .crashNotifications) ?? true
         updateChecks = try c.decodeIfPresent(Bool.self, forKey: .updateChecks) ?? true
+        keepAwake = try c.decodeIfPresent(Bool.self, forKey: .keepAwake) ?? false
     }
 }
 

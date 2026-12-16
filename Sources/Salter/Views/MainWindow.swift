@@ -50,6 +50,11 @@ struct MainWindow: View {
                 Button { Task { await model.stopAll() } } label: { Label("Tümünü durdur", systemImage: "stop.circle") }
                     .help("Tümünü durdur")
                     .disabled(model.activeCount == 0)
+                Toggle(isOn: Binding(get: { model.keepAwake }, set: { model.setKeepAwake($0) })) {
+                    Label("Uyumayı engelle", systemImage: model.keepAwake ? "cup.and.heat.waves.fill" : "cup.and.heat.waves")
+                }
+                .toggleStyle(.button)
+                .help(model.keepAwake ? "Uyku engelleniyor: Mac uyanık kalır. Kapatmak için tıkla." : "Uyumayı engelle: agent'lar sen yokken de çalışsın")
             }
         }
         .sheet(item: $sheet) { route in

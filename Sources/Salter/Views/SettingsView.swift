@@ -52,6 +52,10 @@ struct SettingsView: View {
                         get: { model.config.settings.crashNotifications },
                         set: { model.setCrashNotifications($0) }
                     ))
+                    Toggle("Uyumayı engelle (Mac uyanık kalır)", isOn: Binding(
+                        get: { model.keepAwake },
+                        set: { model.setKeepAwake($0) }
+                    ))
                     Toggle("Güncellemeleri günde bir kontrol et", isOn: Binding(
                         get: { model.config.settings.updateChecks },
                         set: { model.setUpdateChecks($0) }
