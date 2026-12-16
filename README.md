@@ -11,6 +11,7 @@
 - **Readable logs:** time and level columns, with JSON and logfmt lines parsed.
 - **Resources:** CPU, memory, process count and uptime per service, with a 5-minute history.
 - **Git:** see the branch, switch to local or remote branches, and pull (fast-forward only).
+- **Keep awake:** a switch in the menu bar keeps the Mac from idle-sleeping, so agents and builds keep running while you are away. The display can still sleep; closing the lid still sleeps the Mac.
 
 The internal name is `salter` (package, bundle id `com.etokalak.salter`, folders).
 

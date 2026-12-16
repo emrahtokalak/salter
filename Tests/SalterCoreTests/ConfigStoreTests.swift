@@ -13,12 +13,14 @@ import Testing
             )
         )
         service.overrides.reloadEnabled = true
-        return AppConfig(
+        var config = AppConfig(
             roots: ["/root"],
             ignoredRepos: ["/root/docs"],
             pinnedOrder: ["api/dev"],
             repos: [RepoConfig(path: "/api", services: [service], declinedSources: [.launchJson("tests")])]
         )
+        config.settings.keepAwake = true
+        return config
     }
 
     @Test func savesAndLoadsRoundTrip() throws {
@@ -59,6 +61,7 @@ import Testing
         #expect(loaded.config.repos.first?.declinedSources == [])
         #expect(loaded.config.settings.crashNotifications)
         #expect(loaded.config.settings.updateChecks)
+        #expect(!loaded.config.settings.keepAwake)
         #expect(loaded.config.version == AppConfig.currentVersion)
     }
 

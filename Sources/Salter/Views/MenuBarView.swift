@@ -18,6 +18,9 @@ struct MenuBarView: View {
             .padding(.horizontal, 14)
             .padding(.top, 12)
             .padding(.bottom, 8)
+            KeepAwakeRow()
+                .padding(.horizontal, 8)
+                .padding(.bottom, 8)
             if let release = model.updates.available {
                 UpdateBanner(release: release).padding(.horizontal, 8).padding(.bottom, 8)
             }
@@ -45,18 +48,18 @@ struct MenuBarView: View {
                 Button { Task { await model.stopAll() } } label: { Label("Tümünü durdur", systemImage: "stop.fill") }
                     .disabled(model.activeCount == 0)
             }
-            .labelStyle(CompactLabelStyle())
             .padding(.horizontal, 8)
-            .padding(.top, 8)
+            .padding(.vertical, 8)
+            Rectangle().fill(Theme.line).frame(height: 1)
             HStack(spacing: 4) {
-                Button("Pencereyi aç") { openMainWindow(selecting: nil) }
+                Button { openMainWindow(selecting: nil) } label: { Label("Pencereyi aç", systemImage: "macwindow") }
                 Spacer()
-                Button("Çık") { NSApp.terminate(nil) }
+                Button { NSApp.terminate(nil) } label: { Label("Çık", systemImage: "power") }
             }
             .padding(.horizontal, 8)
-            .padding(.top, 2)
-            .padding(.bottom, 8)
+            .padding(.vertical, 8)
         }
+        .labelStyle(CompactLabelStyle())
         .buttonStyle(PlainTextButtonStyle())
         .frame(width: 320)
         .background(Theme.bg)
@@ -98,6 +101,35 @@ struct MenuServiceRow: View {
         .onTapGesture(perform: open)
         .onHover { hovering = $0 }
         .help("Ana pencerede aç")
+    }
+}
+
+/// Switch that keeps the Mac from idle-sleeping, so agents in other apps keep running.
+struct KeepAwakeRow: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let on = model.keepAwake
+        HStack(spacing: 8) {
+            Image(systemName: on ? "cup.and.heat.waves.fill" : "cup.and.heat.waves")
+                .font(.system(size: 12))
+                .foregroundStyle(on ? Theme.accent : Theme.text3)
+                .frame(width: 18)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Uyumayı engelle").font(.system(size: 13)).foregroundStyle(Theme.text)
+                Text(on ? "Mac uyanık kalır" : "Mac boşta kalınca uyur")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.text3)
+            }
+            Spacer(minLength: 6)
+            Toggle("Uyumayı engelle", isOn: Binding(get: { model.keepAwake }, set: { model.setKeepAwake($0) }))
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .labelsHidden()
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: 6).fill(on ? Theme.accent.opacity(0.12) : Theme.selection.opacity(0.5)))
     }
 }
 

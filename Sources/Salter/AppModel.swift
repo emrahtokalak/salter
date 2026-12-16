@@ -21,6 +21,7 @@ final class AppModel {
     let updates = UpdateModel()
 
     @ObservationIgnored let integration = SystemIntegration()
+    @ObservationIgnored private let sleepGuard = SleepGuard()
     @ObservationIgnored private let configStore: ConfigStore
     @ObservationIgnored private let runtimeStore: RuntimeStateStore
     @ObservationIgnored private var configWarning: String?
@@ -47,6 +48,9 @@ final class AppModel {
     func bootstrap() async {
         guard !didBootstrap else { return }
         didBootstrap = true
+        if config.settings.keepAwake, !sleepGuard.setActive(true) {
+            mutate { $0.settings.keepAwake = false }
+        }
         if let configWarning { Alerts.info("Ayarlar sıfırlandı", configWarning) }
         await reloadShell()
         await rescan()
@@ -442,6 +446,17 @@ final class AppModel {
     func setUpdateChecks(_ enabled: Bool) {
         mutate { $0.settings.updateChecks = enabled }
         updates.setEnabled(enabled)
+    }
+
+    var keepAwake: Bool { config.settings.keepAwake }
+
+    /// Keeps the Mac from idle-sleeping (display may sleep, lid close still sleeps).
+    func setKeepAwake(_ enabled: Bool) {
+        guard sleepGuard.setActive(enabled) else {
+            Alerts.info("Uyku engellenemedi", "macOS uyku engelleme isteğini reddetti.")
+            return
+        }
+        mutate { $0.settings.keepAwake = enabled }
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
